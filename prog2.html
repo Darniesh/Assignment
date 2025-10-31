@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Dashboard</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    /* ---------- CSS VARIABLES FOR THEMES ---------- */
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #222222;
+      --card-bg: #f9f9f9;
+      --nav-bg: #e3f2fd;
+    }
+    body.dark {
+      --bg-color: #1c1c1c;
+      --text-color: #e6e6e6;
+      --card-bg: #2a2a2a;
+      --nav-bg: #0d47a1;
+    }
+
+    /* ---------- BASE STYLES ---------- */
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: "Poppins", sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header, nav, footer {
+      padding: 15px;
+    }
+
+    header {
+      background-color: var(--nav-bg);
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: none;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 15px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .filter-panel {
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      display: none; /* hidden initially */
+    }
+
+    footer {
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    /* ---------- MEDIA QUERIES ---------- */
+    @media (max-width: 768px) {
+      header h2 {
+        font-size: 18px;
+      }
+      .card {
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ---------- HEADER ---------- -->
+  <header>
+    <h2>Employee Performance Dashboard</h2>
+    <button id="themeToggle" class="btn btn-light btn-sm">🌙 Dark Mode</button>
+  </header>
+
+  <div class="container-fluid mt-4">
+    <div class="row">
+      <!-- ---------- SIDEBAR NAVIGATION ---------- -->
+      <nav class="col-lg-3 col-md-4 mb-3">
+        <button id="filterBtn" class="btn btn-primary w-100 mb-2">Toggle Filters</button>
+        <div class="filter-panel" id="filtersPanel">
+          <h6>Filter Employees</h6>
+          <label>Department:</label>
+          <select id="deptFilter" class="form-select mb-2">
+            <option value="All">All</option>
+            <option value="Development">Development</option>
+            <option value="Design">Design</option>
+            <option value="HR">HR</option>
+          </select>
+
+          <label>Performance Level:</label>
+          <select id="perfFilter" class="form-select">
+            <option value="All">All</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </nav>
+
+      <!-- ---------- MAIN CONTENT ---------- -->
+      <main class="col-lg-9 col-md-8">
+        <div class="row g-3" id="employeeCards">
+          <!-- Employee cards dynamically loaded below -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ---------- FOOTER ---------- -->
+  <footer class="mt-4">
+    &copy; 2025 TechCorp Pvt Ltd | Interactive Dashboard Example
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ---------- SAMPLE EMPLOYEE DATA ---------- */
+    const employees = [
+      { name: "Alice", dept: "Development", perf: "High", score: 88 },
+      { name: "Bob", dept: "Development", perf: "Medium", score: 64 },
+      { name: "Clara", dept: "Design", perf: "High", score: 90 },
+      { name: "Daniel", dept: "Design", perf: "Low", score: 42 },
+      { name: "Eva", dept: "HR", perf: "Medium", score: 58 },
+      { name: "Frank", dept: "HR", perf: "High", score: 75 }
+    ];
+
+    /* ---------- RENDER EMPLOYEE CARDS ---------- */
+    function renderCards(filterDept = "All", filterPerf = "All") {
+      const container = document.getElementById("employeeCards");
+      container.innerHTML = "";
+
+      const filtered = employees.filter(emp => {
+        return (filterDept === "All" || emp.dept === filterDept) &&
+               (filterPerf === "All" || emp.perf === filterPerf);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = "<p class='text-center text-muted'>No matching records found.</p>";
+        return;
+      }
+
+      filtered.forEach(emp => {
+        const card = document.createElement("div");
+        card.className = "col-lg-4 col-md-6 col-sm-12";
+        card.innerHTML = `
+          <div class="card p-3">
+            <h5>${emp.name}</h5>
+            <p class="text-muted mb-1">Department: ${emp.dept}</p>
+            <p>Performance Level: <b>${emp.perf}</b></p>
+            <div class="progress" style="height: 15px;">
+              <div class="progress-bar ${getPerfColor(emp.perf)}" role="progressbar"
+                style="width: ${emp.score}%" aria-valuenow="${emp.score}"
+                aria-valuemin="0" aria-valuemax="100">${emp.score}%</div>
+            </div>
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    /* ---------- COLOR BY PERFORMANCE ---------- */
+    function getPerfColor(level) {
+      if (level === "High") return "bg-success";
+      if (level === "Medium") return "bg-warning";
+      return "bg-danger";
+    }
+
+    /* ---------- THEME SWITCHING ---------- */
+    const toggleBtn = document.getElementById("themeToggle");
+    function setTheme(mode) {
+      if (mode === "dark") {
+        document.body.classList.add("dark");
+        toggleBtn.textContent = "☀️ Light Mode";
+      } else {
+        document.body.classList.remove("dark");
+        toggleBtn.textContent = "🌙 Dark Mode";
+      }
+      localStorage.setItem("theme", mode);
+    }
+
+    // Initialize saved theme
+    const savedTheme = localStorage.getItem("theme") || "light";
+    setTheme(savedTheme);
+
+    toggleBtn.addEventListener("click", () => {
+      const newTheme = document.body.classList.contains("dark") ? "light" : "dark";
+      setTheme(newTheme);
+    });
+
+    /* ---------- FILTER HANDLERS ---------- */
+    $("#deptFilter, #perfFilter").on("change", function() {
+      const dept = $("#deptFilter").val();
+      const perf = $("#perfFilter").val();
+      renderCards(dept, perf);
+    });
+
+    /* ---------- JQUERY INTERACTION (EXPAND/COLLAPSE) ---------- */
+    $("#filterBtn").on("click", function() {
+      $("#filtersPanel").slideToggle(300);
+    });
+
+    /* ---------- INITIAL LOAD ---------- */
+    renderCards();
+  </script>
+</body>
+</html>
